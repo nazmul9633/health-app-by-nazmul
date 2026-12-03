@@ -8,13 +8,13 @@ let patientsCache = [];
 
 const $ = id => document.getElementById(id);
 
-if (!window.supabase?.createClient) {
-  $('config-warning').hidden = false;
-} else {
+if (window.supabase?.createClient) {
   supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY
   );
+} else {
+  $('config-warning').hidden = false;
 }
 
 function msg(id, text, error = false) {
@@ -31,9 +31,9 @@ function phoneValue() {
   return p;
 }
 
-// মোবাইল নম্বর থেকে অভ্যন্তরীণ Email ID
+// Internal email generated from mobile number
 function phoneEmail(phone) {
-  return phone.replace(/\D/g, '') + '@healthapp.example.com';
+  return phone.replace(/\D/g, '') + '@healthappnazmul.com';
 }
 
 function validPhone(phone) {
@@ -48,7 +48,7 @@ async function requireClient() {
   return true;
 }
 
-// Registration
+// Create account
 $('signup').onclick = async () => {
   if (!await requireClient()) return;
 
@@ -61,7 +61,7 @@ $('signup').onclick = async () => {
   }
 
   if (password.length < 6) {
-    msg('auth-message', 'পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।', true);
+    msg('auth-message', 'পাসওয়ার্ড অন্তত ৬ অক্ষরের দিন।', true);
     return;
   }
 
@@ -69,9 +69,11 @@ $('signup').onclick = async () => {
 
   const { data, error } = await supabaseClient.auth.signUp({
     email: phoneEmail(phone),
-    password,
+    password: password,
     options: {
-      data: { phone: phone }
+      data: {
+        phone: phone
+      }
     }
   });
 
@@ -85,7 +87,7 @@ $('signup').onclick = async () => {
     await showApp();
     msg('auth-message', 'অ্যাকাউন্ট তৈরি হয়েছে।');
   } else {
-    msg('auth-message', 'অ্যাকাউন্ট তৈরি হয়েছে। লগইন করুন।');
+    msg('auth-message', 'অ্যাকাউন্ট তৈরি হয়েছে। এখন লগইন করুন।');
   }
 };
 
@@ -105,7 +107,7 @@ $('login').onclick = async () => {
 
   const { data, error } = await supabaseClient.auth.signInWithPassword({
     email: phoneEmail(phone),
-    password
+    password: password
   });
 
   if (error) {
@@ -125,6 +127,7 @@ $('logout').onclick = async () => {
   $('auth-panel').hidden = false;
 };
 
+// Show application
 async function showApp() {
   if (!currentUser) return;
 
@@ -137,7 +140,7 @@ async function showApp() {
   await loadPatients();
 }
 
-// Patient list
+// Load patients
 async function loadPatients() {
   const { data, error } = await supabaseClient
     .from('patients')
@@ -192,7 +195,7 @@ $('add-patient').onclick = async () => {
 
   const payload = {
     owner_id: currentUser.id,
-    name,
+    name: name,
     relation: $('relation').value.trim(),
     patient_type: $('patient-type').value,
     dob: $('dob').value || null,
@@ -250,7 +253,7 @@ $('add-record').onclick = async () => {
   }
 };
 
-// ANC calculation
+// ANC calculator
 $('calculate-anc').onclick = () => {
   const raw = $('lmp').value;
 
@@ -280,7 +283,7 @@ $('calculate-anc').onclick = () => {
   );
 };
 
-// Restore existing session
+// Restore login session
 (async () => {
   if (!supabaseClient) return;
 
