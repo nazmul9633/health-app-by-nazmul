@@ -12,178 +12,165 @@
 </head>
 <body>
 
-<header>
-  <h1>Health App By Nazmul</h1>
-  <p>আপনার ও পরিবারের স্বাস্থ্য তথ্য</p>
-</header>
+  <header>
+    <h1>Health App By Nazmul</h1>
+    <p>Personal Health Management System</p>
+  </header>
 
-<main>
+  <p id="config-warning"></p>
 
-  <section id="config-warning" class="panel warning" hidden>
-    <b>Supabase সংযোগ পাওয়া যাচ্ছে না</b>
-    <p>ইন্টারনেট ও app.js ফাইল পরীক্ষা করুন।</p>
+  <!-- Login / Registration -->
+  <section id="auth-panel">
+    <h2>Login / Registration</h2>
+
+    <label>Mobile Number</label>
+    <input id="phone" type="tel" placeholder="01XXXXXXXXX">
+
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password">
+
+    <button id="signup">Create Account</button>
+    <button id="login">Login</button>
+
+    <p id="auth-message"></p>
   </section>
 
-  <!-- LOGIN -->
-  <section id="auth-panel" class="panel">
-    <h2>লগইন / নতুন অ্যাকাউন্ট</h2>
+  <!-- Main App -->
+  <main id="app-panel" hidden>
 
-    <label>মোবাইল নম্বর
-      <input id="phone" type="tel" placeholder="017XXXXXXXX">
-    </label>
+    <section>
+      <h2>Dashboard</h2>
+      <p id="welcome"></p>
+      <p id="user-phone"></p>
+      <button id="logout">Logout</button>
+    </section>
 
-    <label>পাসওয়ার্ড
-      <input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর">
-    </label>
-
-    <div class="actions">
-      <button id="signup">নতুন অ্যাকাউন্ট</button>
-      <button id="login" class="secondary">লগইন</button>
-    </div>
-
-    <p id="auth-message" class="message" role="status"></p>
-    <small>এই সংস্করণে OTP যাচাই নেই।</small>
-  </section>
-
-  <!-- MAIN APPLICATION -->
-  <section id="app-panel" hidden>
-
-    <div class="panel row">
-      <div>
-        <b id="welcome">স্বাগতম</b>
-        <p id="user-phone"></p>
-      </div>
-      <button id="logout" class="secondary">লগআউট</button>
-    </div>
-
-    <!-- ADMIN DASHBOARD -->
-    <section id="admin-panel" class="panel" hidden>
+    <!-- Admin Dashboard -->
+    <section id="admin-panel" hidden>
       <h2>Admin Dashboard</h2>
-      <p>Health App By Nazmul - প্রশাসনিক নিয়ন্ত্রণ</p>
-
-      <div class="actions">
-        <button id="admin-refresh">তথ্য রিফ্রেশ</button>
-      </div>
+      <button id="admin-refresh">তথ্য রিফ্রেশ</button>
 
       <h3>ব্যবহারকারীর তালিকা</h3>
-      <p id="admin-user-message" class="message"></p>
-      <div id="admin-users-list">লোড হচ্ছে...</div>
-
-      <hr>
+      <p id="admin-user-message"></p>
+      <div id="admin-users-list"></div>
 
       <h3>সকল রোগীর তালিকা</h3>
-      <p id="admin-patient-message" class="message"></p>
-      <div id="admin-patients-list">লোড হচ্ছে...</div>
+      <p id="admin-patient-message"></p>
+      <div id="admin-patients-list"></div>
     </section>
 
-    <!-- ADD PATIENT -->
-    <section class="panel">
-      <h2>পরিবারের সদস্য / রোগী যোগ করুন</h2>
+    <!-- Add Patient -->
+    <section>
+      <h2>রোগীর তথ্য যোগ করুন</h2>
 
-      <label>নাম
-        <input id="patient-name" placeholder="রোগীর নাম">
-      </label>
+      <label>রোগীর নাম</label>
+      <input id="patient-name" type="text" placeholder="নাম">
 
-      <label>সম্পর্ক
-        <input id="relation" placeholder="নিজ / স্ত্রী / সন্তান / বাবা-মা">
-      </label>
+      <label>সম্পর্ক</label>
+      <select id="relation">
+        <option value="Self">নিজে</option>
+        <option value="Wife">স্ত্রী</option>
+        <option value="Husband">স্বামী</option>
+        <option value="Son">ছেলে</option>
+        <option value="Daughter">মেয়ে</option>
+        <option value="Other">অন্যান্য</option>
+      </select>
 
-      <label>রোগীর ধরন
-        <select id="patient-type">
-          <option value="General">General</option>
-          <option value="ANC">ANC</option>
-          <option value="PNC">PNC</option>
-          <option value="Child">Child</option>
-        </select>
-      </label>
+      <label>রোগীর ধরন</label>
+      <select id="patient-type">
+        <option value="General">General</option>
+        <option value="ANC">ANC</option>
+        <option value="PNC">PNC</option>
+        <option value="Child">Child</option>
+      </select>
 
-      <label>জন্মতারিখ
-        <input id="dob" type="date">
-      </label>
+      <label>জন্ম তারিখ</label>
+      <input id="dob" type="date">
 
-      <label>মোবাইল
-        <input id="patient-phone" type="tel" placeholder="ঐচ্ছিক">
-      </label>
+      <label>মোবাইল নম্বর</label>
+      <input id="patient-phone" type="tel" placeholder="01XXXXXXXXX">
 
-      <button id="add-patient">রোগী সংরক্ষণ</button>
-      <p id="patient-message" class="message"></p>
+      <button id="add-patient">রোগী যোগ করুন</button>
+      <p id="patient-message"></p>
     </section>
 
-    <!-- HEALTH RECORD -->
-    <section class="panel">
-      <h2>স্বাস্থ্য রেকর্ড যোগ করুন</h2>
+    <!-- Health Record -->
+    <section>
+      <h2>Health Record যোগ করুন</h2>
 
-      <label>রোগী
-        <select id="record-patient">
-          <option value="">রোগী নির্বাচন করুন</option>
-        </select>
-      </label>
+      <label>রোগী নির্বাচন</label>
+      <select id="record-patient">
+        <option value="">রোগী নির্বাচন করুন</option>
+      </select>
 
-      <label>তারিখ
-        <input id="record-date" type="date">
-      </label>
+      <label>তারিখ</label>
+      <input id="record-date" type="date">
 
-      <label>রেকর্ডের ধরন
-        <select id="record-type">
-          <option>Visit</option>
-          <option>BP</option>
-          <option>Weight</option>
-          <option>Glucose</option>
-          <option>Test</option>
-          <option>Prescription</option>
-          <option>Follow-up</option>
-        </select>
-      </label>
+      <label>রেকর্ডের ধরন</label>
+      <select id="record-type">
+        <option value="General">General</option>
+        <option value="BP">Blood Pressure</option>
+        <option value="Sugar">Blood Sugar</option>
+        <option value="Weight">Weight</option>
+        <option value="ANC">ANC</option>
+        <option value="PNC">PNC</option>
+        <option value="Other">Other</option>
+      </select>
 
-      <label>মান / ফলাফল
-        <input id="record-value" placeholder="যেমন 120/80, 70 kg">
-      </label>
+      <label>মান / Value</label>
+      <input id="record-value" type="text" placeholder="যেমন: 120/80">
 
-      <label>রোগ নির্ণয় / সমস্যা
-        <input id="diagnosis">
-      </label>
+      <label>রোগ নির্ণয়</label>
+      <input id="diagnosis" type="text" placeholder="Diagnosis">
 
-      <label>ওষুধ
-        <input id="medicine" placeholder="প্রেসক্রিপশন অনুযায়ী">
-      </label>
+      <label>ওষুধ</label>
+      <textarea id="medicine" placeholder="ওষুধের নাম"></textarea>
 
-      <label>নোট
-        <textarea id="notes" rows="3"></textarea>
-      </label>
+      <label>অন্যান্য তথ্য</label>
+      <textarea id="notes" placeholder="বিস্তারিত লিখুন"></textarea>
 
-      <button id="add-record">রেকর্ড সংরক্ষণ</button>
-      <p id="record-message" class="message"></p>
+      <button id="add-record">রেকর্ড সংরক্ষণ করুন</button>
+      <p id="record-message"></p>
     </section>
 
-    <!-- ANC CALCULATOR -->
-    <section class="panel">
-      <h2>ANC হিসাব</h2>
+    <!-- Health Record History -->
+    <section>
+      <h2>Health Record History</h2>
 
-      <label>শেষ মাসিকের প্রথম দিন (LMP)
-        <input id="lmp" type="date">
-      </label>
+      <label>রোগী নির্বাচন করুন</label>
+      <select id="history-patient">
+        <option value="">রোগী নির্বাচন করুন</option>
+      </select>
 
-      <button id="calculate-anc">EDD ও গর্ভকাল হিসাব</button>
-      <p id="anc-result" class="message"></p>
+      <button id="load-history">History দেখুন</button>
+      <p id="history-message"></p>
 
-      <small>এটি আনুমানিক হিসাব; চিকিৎসকের পরামর্শ ও আল্ট্রাসনোগ্রাফির বিকল্প নয়।</small>
+      <div id="history-list">
+        <div id="health-history-list"></div>
+      </div>
     </section>
 
-    <!-- PATIENT LIST -->
-    <section class="panel">
-      <h2>আপনার রোগী তালিকা</h2>
-      <div id="patients-list">লোড হচ্ছে...</div>
+    <!-- ANC Calculator -->
+    <section>
+      <h2>ANC Calculator</h2>
+
+      <label>Last Menstrual Period (LMP)</label>
+      <input id="lmp" type="date">
+
+      <button id="calculate-anc">Calculate</button>
+      <div id="anc-result"></div>
     </section>
 
-  </section>
-</main>
+    <!-- Patient List -->
+    <section>
+      <h2>আমার রোগীদের তালিকা</h2>
+      <div id="patients-list"></div>
+    </section>
 
-<footer>
-  স্বাস্থ্য-শিক্ষার জন্য। জরুরি বা গুরুতর অসুস্থতায় নিকটস্থ হাসপাতাল/চিকিৎসকের সাহায্য নিন।
-</footer>
+  </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
 
 </body>
 </html>
