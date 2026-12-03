@@ -20,11 +20,11 @@
 <main>
 
   <section id="config-warning" class="panel warning" hidden>
-    <b>Supabase সংযোগ বাকি</b>
-    <p>app.js ফাইলে Supabase URL এবং Key পরীক্ষা করুন।</p>
+    <b>Supabase সংযোগ পাওয়া যাচ্ছে না</b>
+    <p>ইন্টারনেট ও app.js ফাইল পরীক্ষা করুন।</p>
   </section>
 
-  <!-- Login -->
+  <!-- LOGIN -->
   <section id="auth-panel" class="panel">
     <h2>লগইন / নতুন অ্যাকাউন্ট</h2>
 
@@ -42,10 +42,10 @@
     </div>
 
     <p id="auth-message" class="message" role="status"></p>
-    <small>এই সংস্করণে মোবাইল নম্বর থেকে অভ্যন্তরীণ Login ID তৈরি হয়। OTP যাচাই নেই।</small>
+    <small>এই সংস্করণে OTP যাচাই নেই।</small>
   </section>
 
-  <!-- Main App -->
+  <!-- MAIN APPLICATION -->
   <section id="app-panel" hidden>
 
     <div class="panel row">
@@ -56,7 +56,7 @@
       <button id="logout" class="secondary">লগআউট</button>
     </div>
 
-    <!-- Admin Dashboard -->
+    <!-- ADMIN DASHBOARD -->
     <section id="admin-panel" class="panel" hidden>
       <h2>Admin Dashboard</h2>
       <p>Health App By Nazmul - প্রশাসনিক নিয়ন্ত্রণ</p>
@@ -76,7 +76,7 @@
       <div id="admin-patients-list">লোড হচ্ছে...</div>
     </section>
 
-    <!-- Add Patient -->
+    <!-- ADD PATIENT -->
     <section class="panel">
       <h2>পরিবারের সদস্য / রোগী যোগ করুন</h2>
 
@@ -109,13 +109,13 @@
       <p id="patient-message" class="message"></p>
     </section>
 
-    <!-- Health Record -->
+    <!-- HEALTH RECORD -->
     <section class="panel">
       <h2>স্বাস্থ্য রেকর্ড যোগ করুন</h2>
 
       <label>রোগী
         <select id="record-patient">
-          <option value="">আগে রোগী যোগ করুন</option>
+          <option value="">রোগী নির্বাচন করুন</option>
         </select>
       </label>
 
@@ -140,7 +140,7 @@
       </label>
 
       <label>রোগ নির্ণয় / সমস্যা
-        <input id="diagnosis" placeholder="যদি জানা থাকে">
+        <input id="diagnosis">
       </label>
 
       <label>ওষুধ
@@ -155,7 +155,7 @@
       <p id="record-message" class="message"></p>
     </section>
 
-    <!-- ANC -->
+    <!-- ANC CALCULATOR -->
     <section class="panel">
       <h2>ANC হিসাব</h2>
 
@@ -169,7 +169,7 @@
       <small>এটি আনুমানিক হিসাব; চিকিৎসকের পরামর্শ ও আল্ট্রাসনোগ্রাফির বিকল্প নয়।</small>
     </section>
 
-    <!-- Patient List -->
+    <!-- PATIENT LIST -->
     <section class="panel">
       <h2>আপনার রোগী তালিকা</h2>
       <div id="patients-list">লোড হচ্ছে...</div>
