@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f6e"><meta name="description" content="Health App By Nazmul">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+  <title>Health App By Nazmul</title>
+</head>
+<body>
+<header><h1>Health App By Nazmul</h1><p>আপনার ও পরিবারের স্বাস্থ্য তথ্য</p></header>
+<main>
+  <section id="config-warning" class="panel warning" hidden><b>Supabase সংযোগ বাকি</b><p>app.js ফাইলে SUPABASE_URL এবং SUPABASE_ANON_KEY বসাতে হবে।</p></section>
+  <section id="auth-panel" class="panel">
+    <h2>লগইন / নতুন অ্যাকাউন্ট</h2>
+    <label>মোবাইল নম্বর<input id="phone" type="tel" placeholder="+8801XXXXXXXXX" autocomplete="tel"></label>
+    <label>পাসওয়ার্ড<input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="current-password"></label>
+    <div class="actions"><button id="signup">নতুন অ্যাকাউন্ট</button><button id="login" class="secondary">লগইন</button></div>
+    <p id="auth-message" class="message" role="status"></p>
+    <small>নোট: এই প্রাথমিক সংস্করণে ফোন নম্বর ও পাসওয়ার্ড দিয়ে Supabase Auth ব্যবহার করা হচ্ছে। OTP যাচাই এখনো যুক্ত হয়নি।</small>
+  </section>
+  <section id="app-panel" hidden>
+    <div class="panel row"><div><b id="welcome">স্বাগতম</b><p id="user-phone"></p></div><button id="logout" class="secondary">লগআউট</button></div>
+    <section class="panel"><h2>পরিবারের সদস্য / রোগী যোগ করুন</h2>
+      <label>নাম<input id="patient-name" placeholder="রোগীর নাম"></label>
+      <label>সম্পর্ক<input id="relation" placeholder="নিজ / স্ত্রী / সন্তান / বাবা-মা"></label>
+      <label>রোগীর ধরন<select id="patient-type"><option value="General">General</option><option value="ANC">ANC</option><option value="PNC">PNC</option><option value="Child">Child</option></select></label>
+      <label>জন্মতারিখ<input id="dob" type="date"></label>
+      <label>মোবাইল<input id="patient-phone" type="tel" placeholder="ঐচ্ছিক"></label>
+      <button id="add-patient">রোগী সংরক্ষণ</button><p id="patient-message" class="message"></p>
+    </section>
+    <section class="panel"><h2>স্বাস্থ্য রেকর্ড যোগ করুন</h2>
+      <label>রোগী<select id="record-patient"><option value="">আগে রোগী যোগ করুন</option></select></label>
+      <label>তারিখ<input id="record-date" type="date"></label>
+      <label>রেকর্ডের ধরন<select id="record-type"><option>Visit</option><option>BP</option><option>Weight</option><option>Glucose</option><option>Test</option><option>Prescription</option><option>Follow-up</option></select></label>
+      <label>মান / ফলাফল<input id="record-value" placeholder="যেমন 120/80, 70 kg"></label>
+      <label>রোগ নির্ণয় / সমস্যা<input id="diagnosis" placeholder="যদি জানা থাকে"></label>
+      <label>ওষুধ<input id="medicine" placeholder="প্রেসক্রিপশন অনুযায়ী"></label>
+      <label>নোট<textarea id="notes" rows="3" placeholder="অতিরিক্ত তথ্য"></textarea></label>
+      <button id="add-record">রেকর্ড সংরক্ষণ</button><p id="record-message" class="message"></p>
+    </section>
+    <section class="panel"><h2>ANC হিসাব</h2><label>শেষ মাসিকের প্রথম দিন (LMP)<input id="lmp" type="date"></label><button id="calculate-anc">EDD ও গর্ভকাল হিসাব</button><p id="anc-result" class="message"></p><small>এটি আনুমানিক হিসাব; চিকিৎসকের পরামর্শ ও আল্ট্রাসনোগ্রাফির বিকল্প নয়।</small></section>
+    <section class="panel"><h2>আপনার রোগী তালিকা</h2><div id="patients-list">লোড হচ্ছে...</div></section>
+  </section>
+</main>
+<footer>স্বাস্থ্য-শিক্ষার জন্য। জরুরি বা গুরুতর অসুস্থতায় নিকটস্থ হাসপাতাল/চিকিৎসকের সাহায্য নিন।</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+</body></html>
