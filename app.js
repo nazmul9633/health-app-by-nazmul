@@ -56,6 +56,7 @@ $('signup').onclick = async () => {
     msg('auth-message', 'সঠিক বাংলাদেশি মোবাইল নম্বর দিন।', true);
     return;
   }
+
   if (password.length < 6) {
     msg('auth-message', 'পাসওয়ার্ড অন্তত ৬ অক্ষরের দিন।', true);
     return;
@@ -116,6 +117,7 @@ $('logout').onclick = async () => {
   await supabaseClient.auth.signOut();
   currentUser = null;
   currentRole = 'user';
+  patientsCache = [];
   $('app-panel').hidden = true;
   $('auth-panel').hidden = false;
   $('admin-panel').hidden = true;
@@ -147,10 +149,15 @@ async function loadMyRole() {
     currentUser = null;
     $('app-panel').hidden = true;
     $('auth-panel').hidden = false;
-    msg('auth-message',
-      data.status === 'banned' ? 'আপনার অ্যাকাউন্ট নিষিদ্ধ।' : 'আপনার অ্যাকাউন্ট সাময়িক বন্ধ।',
+
+    msg(
+      'auth-message',
+      data.status === 'banned'
+        ? 'আপনার অ্যাকাউন্ট নিষিদ্ধ।'
+        : 'আপনার অ্যাকাউন্ট সাময়িক বন্ধ।',
       true
     );
+
     return false;
   }
 
@@ -174,7 +181,9 @@ async function showApp() {
 
   $('admin-panel').hidden = currentRole !== 'admin';
 
-  if (currentRole === 'admin') await loadAdminDashboard();
+  if (currentRole === 'admin') {
+    await loadAdminDashboard();
+  }
 }
 
 // Load patients
@@ -192,8 +201,10 @@ async function loadPatients() {
   patientsCache = data || [];
 
   $('patients-list').innerHTML = '';
-  $('record-patient').innerHTML = '<option value="">রোগী নির্বাচন করুন</option>';
-  $('history-patient').innerHTML = '<option value="">রোগী নির্বাচন করুন</option>';
+  $('record-patient').innerHTML =
+    '<option value="">রোগী নির্বাচন করুন</option>';
+  $('history-patient').innerHTML =
+    '<option value="">রোগী নির্বাচন করুন</option>';
 
   patientsCache.forEach(p => {
     const label = p.name + ' (' + p.patient_type + ')';
@@ -209,6 +220,7 @@ async function loadPatients() {
     $('history-patient').appendChild(historyOpt);
 
     const article = document.createElement('article');
+
     const title = document.createElement('b');
     title.textContent = p.name;
 
@@ -221,13 +233,15 @@ async function loadPatients() {
   });
 
   if (!patientsCache.length) {
-    $('patients-list').textContent = 'এখনো কোনো রোগী যোগ করা হয়নি।';
+    $('patients-list').textContent =
+      'এখনো কোনো রোগী যোগ করা হয়নি।';
   }
 }
 
 // Admin dashboard
 async function loadAdminDashboard() {
   if (currentRole !== 'admin') return;
+
   await loadAdminUsers();
   await loadAdminPatients();
 }
@@ -241,14 +255,19 @@ async function changeUserStatus(userId, status) {
     banned: 'Permanent Ban'
   };
 
-  if (!confirm('এই ব্যবহারকারীর জন্য ' + labels[status] + ' কার্যকর করতে চান?')) return;
+  if (!confirm(
+    'এই ব্যবহারকারীর জন্য ' + labels[status] + ' কার্যকর করতে চান?'
+  )) return;
 
   msg('admin-user-message', 'পরিবর্তন করা হচ্ছে...');
 
-  const { data, error } = await supabaseClient.rpc('admin_set_user_status', {
-    target_user_id: userId,
-    new_status: status
-  });
+  const { data, error } = await supabaseClient.rpc(
+    'admin_set_user_status',
+    {
+      target_user_id: userId,
+      new_status: status
+    }
+  );
 
   if (error) {
     msg('admin-user-message', error.message, true);
@@ -288,11 +307,13 @@ async function loadAdminUsers() {
 
   data.forEach(user => {
     const article = document.createElement('article');
+
     const title = document.createElement('b');
     title.textContent = user.phone || 'ফোন নম্বর নেই';
 
     const detail = document.createElement('div');
-    detail.textContent = 'Role: ' + user.role + ' | Status: ' + user.status;
+    detail.textContent =
+      'Role: ' + user.role + ' | Status: ' + user.status;
 
     const idText = document.createElement('small');
     idText.textContent = 'User ID: ' + user.id;
@@ -335,7 +356,11 @@ async function loadAdminUsers() {
 function makeActionButton(label, userId, status) {
   const button = document.createElement('button');
   button.textContent = label;
-  if (status !== 'active') button.className = 'secondary';
+
+  if (status !== 'active') {
+    button.className = 'secondary';
+  }
+
   button.onclick = () => changeUserStatus(userId, status);
   return button;
 }
@@ -365,11 +390,13 @@ async function loadAdminPatients() {
 
   data.forEach(patient => {
     const article = document.createElement('article');
+
     const title = document.createElement('b');
     title.textContent = patient.name || 'নাম নেই';
 
     const detail = document.createElement('div');
-    detail.textContent = 'ধরন: ' + (patient.patient_type || 'উল্লেখ নেই');
+    detail.textContent =
+      'ধরন: ' + (patient.patient_type || 'উল্লেখ নেই');
 
     const owner = document.createElement('small');
     owner.textContent = 'User ID: ' + patient.owner_id;
@@ -382,7 +409,9 @@ async function loadAdminPatients() {
 }
 
 $('admin-refresh').onclick = async () => {
-  if (currentRole === 'admin') await loadAdminDashboard();
+  if (currentRole === 'admin') {
+    await loadAdminDashboard();
+  }
 };
 
 // Add patient
@@ -403,7 +432,9 @@ $('add-patient').onclick = async () => {
     phone: $('patient-phone').value.trim() || null
   };
 
-  const { error } = await supabaseClient.from('patients').insert(payload);
+  const { error } = await supabaseClient
+    .from('patients')
+    .insert(payload);
 
   if (error) {
     msg('patient-message', error.message, true);
@@ -411,11 +442,17 @@ $('add-patient').onclick = async () => {
   }
 
   msg('patient-message', 'রোগী সংরক্ষণ হয়েছে।');
-  ['patient-name', 'relation', 'dob', 'patient-phone']
+
+  ['patient-name', 'dob', 'patient-phone']
     .forEach(id => $(id).value = '');
 
+  $('relation').value = 'Self';
+
   await loadPatients();
-  if (currentRole === 'admin') await loadAdminPatients();
+
+  if (currentRole === 'admin') {
+    await loadAdminPatients();
+  }
 };
 
 // Add health record
@@ -430,7 +467,8 @@ $('add-record').onclick = async () => {
   const payload = {
     owner_id: currentUser.id,
     patient_id: patientId,
-    record_date: $('record-date').value || new Date().toISOString().slice(0, 10),
+    record_date:
+      $('record-date').value || new Date().toISOString().slice(0, 10),
     record_type: $('record-type').value,
     value: $('record-value').value.trim(),
     diagnosis: $('diagnosis').value.trim(),
@@ -438,7 +476,9 @@ $('add-record').onclick = async () => {
     notes: $('notes').value.trim()
   };
 
-  const { error } = await supabaseClient.from('health_records').insert(payload);
+  const { error } = await supabaseClient
+    .from('health_records')
+    .insert(payload);
 
   if (error) {
     msg('record-message', error.message, true);
@@ -450,6 +490,8 @@ $('add-record').onclick = async () => {
   ['record-value', 'diagnosis', 'medicine', 'notes']
     .forEach(id => $(id).value = '');
 
+  // নতুন রেকর্ডের রোগীকে History-তে নির্বাচন করা
+  $('history-patient').value = patientId;
   await loadHealthHistory();
 };
 
@@ -460,19 +502,23 @@ async function loadHealthHistory() {
 
   if (!patientId) {
     list.textContent = 'রেকর্ড দেখতে রোগী নির্বাচন করুন।';
+    msg('history-message', '');
     return;
   }
 
   list.textContent = 'রেকর্ড লোড হচ্ছে...';
+  msg('history-message', '');
 
   const { data, error } = await supabaseClient
     .from('health_records')
     .select('record_date,record_type,value,diagnosis,medicine,notes')
     .eq('patient_id', patientId)
+    .eq('owner_id', currentUser.id)
     .order('record_date', { ascending: false });
 
   if (error) {
     list.textContent = error.message;
+    msg('history-message', 'রেকর্ড লোড করা যায়নি।', true);
     return;
   }
 
@@ -480,6 +526,7 @@ async function loadHealthHistory() {
 
   if (!data?.length) {
     list.textContent = 'এই রোগীর কোনো স্বাস্থ্য রেকর্ড নেই।';
+    msg('history-message', 'কোনো রেকর্ড পাওয়া যায়নি।');
     return;
   }
 
@@ -487,25 +534,34 @@ async function loadHealthHistory() {
     const article = document.createElement('article');
 
     const title = document.createElement('b');
-    title.textContent = record.record_type + ' — ' + record.record_date;
+    title.textContent =
+      record.record_type + ' — ' + record.record_date;
 
     const details = document.createElement('div');
-    details.textContent = 'মান / ফলাফল: ' + (record.value || 'নেই');
+    details.textContent =
+      'মান / ফলাফল: ' + (record.value || 'নেই');
 
     const diagnosis = document.createElement('p');
-    diagnosis.textContent = 'সমস্যা: ' + (record.diagnosis || 'নেই');
+    diagnosis.textContent =
+      'সমস্যা: ' + (record.diagnosis || 'নেই');
 
     const medicine = document.createElement('p');
-    medicine.textContent = 'ওষুধ: ' + (record.medicine || 'নেই');
+    medicine.textContent =
+      'ওষুধ: ' + (record.medicine || 'নেই');
 
     const notes = document.createElement('p');
-    notes.textContent = 'নোট: ' + (record.notes || 'নেই');
+    notes.textContent =
+      'নোট: ' + (record.notes || 'নেই');
 
     article.append(title, details, diagnosis, medicine, notes);
     list.appendChild(article);
   });
+
+  msg('history-message', 'মোট রেকর্ড: ' + data.length);
 }
 
+// History button and patient selection
+$('load-history').onclick = loadHealthHistory;
 $('history-patient').onchange = loadHealthHistory;
 
 // ANC calculator
@@ -534,7 +590,8 @@ $('calculate-anc').onclick = () => {
   const weeks = Math.floor(days / 7);
   const rem = days % 7;
 
-  msg('anc-result',
+  msg(
+    'anc-result',
     `গর্ভকাল: ${weeks} সপ্তাহ ${rem} দিন। সম্ভাব্য প্রসবের তারিখ (EDD): ${edd.toLocaleDateString('en-GB')}.`
   );
 };
