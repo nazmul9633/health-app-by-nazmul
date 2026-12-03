@@ -52,7 +52,6 @@
 
 <section>
 <h2>রোগীর তথ্য যোগ করুন</h2>
-
 <label>রোগীর নাম</label>
 <input id="patient-name" placeholder="রোগীর নাম">
 
@@ -116,19 +115,26 @@
 </select>
 
 <label>মান / Value</label>
-<input id="record-value" placeholder="যেমন: 120/80">
+<input id="record-value" placeholder="যেমন: 120/80 mmHg">
 
 <label>উপসর্গ / Symptoms</label>
-<textarea id="symptoms" placeholder="রোগীর সমস্যা"></textarea>
+<textarea id="symptoms" placeholder="যেমন: জ্বর, কাশি, মাথাব্যথা, দুর্বলতা"></textarea>
 
-<label>রোগ নির্ণয় / Diagnosis</label>
-<input id="diagnosis" placeholder="Diagnosis">
+<label>রোগের নাম / Disease Name</label>
+<input id="diagnosis" placeholder="যেমন: Diabetes Mellitus, Hypertension, Gastritis">
 
-<label>পরীক্ষা / Test</label>
-<input id="tests" placeholder="পরীক্ষার নাম ও ফলাফল">
+<label>পরীক্ষার নাম ও ফলাফল / Test Name & Result</label>
+<textarea id="tests" rows="5" placeholder="প্রতিটি পরীক্ষা আলাদা লাইনে লিখুন:
+BP: 120/80 mmHg
+RBS: 7.5 mmol/L
+FBS: 6.2 mmol/L
+Hb: 12 g/dL
+Weight: 60 kg"></textarea>
+
+<p>একাধিক পরীক্ষা থাকলে প্রতিটি পরীক্ষার নাম, ফলাফল ও এককসহ আলাদা লাইনে লিখুন।</p>
 
 <label>ওষুধ</label>
-<textarea id="medicine" placeholder="ওষুধের নাম ও চিকিৎসকের নির্দেশ"></textarea>
+<textarea id="medicine" placeholder="ওষুধের নাম, মাত্রা ও চিকিৎসকের নির্দেশ"></textarea>
 
 <label>Follow-up Date</label>
 <input id="followup-date" type="date">
@@ -223,6 +229,7 @@
 <li>ধূমপান ও তামাক পরিহার করুন।</li>
 <li>চিকিৎসকের পরামর্শ ছাড়া ওষুধ গ্রহণ করবেন না।</li>
 </ul>
+
 <h3>জরুরি বিপদচিহ্ন</h3>
 <p>শ্বাসকষ্ট, বুকে তীব্র ব্যথা, অজ্ঞান হয়ে যাওয়া, খিঁচুনি, স্ট্রোকের লক্ষণ বা অতিরিক্ত রক্তপাত হলে দ্রুত জরুরি চিকিৎসা নিন।</p>
 </section>
