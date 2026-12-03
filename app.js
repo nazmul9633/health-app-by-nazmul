@@ -27,10 +27,8 @@ function msg(id, text, error = false) {
 
 function phoneValue() {
   let p = $('phone').value.trim().replace(/[\s()-]/g, '');
-
   if (/^01\d{9}$/.test(p)) p = '+88' + p;
   if (/^8801\d{9}$/.test(p)) p = '+' + p;
-
   return p;
 }
 
@@ -50,7 +48,7 @@ async function requireClient() {
   return true;
 }
 
-// Account registration
+// Registration
 $('signup').onclick = async () => {
   if (!await requireClient()) return;
 
@@ -72,9 +70,7 @@ $('signup').onclick = async () => {
   const { data, error } = await supabaseClient.auth.signUp({
     email: phoneEmail(phone),
     password,
-    options: {
-      data: { phone }
-    }
+    options: { data: { phone } }
   });
 
   if (error) {
@@ -122,18 +118,14 @@ $('login').onclick = async () => {
 // Logout
 $('logout').onclick = async () => {
   await supabaseClient.auth.signOut();
-
   currentUser = null;
   currentRole = 'user';
-
   $('app-panel').hidden = true;
   $('auth-panel').hidden = false;
-
-  const adminPanel = $('admin-panel');
-  if (adminPanel) adminPanel.hidden = true;
+  $('admin-panel').hidden = true;
 };
 
-// Check logged-in user's role
+// Check user's role and status
 async function loadMyRole() {
   currentRole = 'user';
 
@@ -144,34 +136,43 @@ async function loadMyRole() {
     .maybeSingle();
 
   if (error) {
-    console.error('Profile role check:', error.message);
-    return;
+    console.error(error.message);
+    return true;
   }
 
-  if (data && data.role === 'admin' && data.status === 'active') {
+  if (data && data.status && data.status !== 'active') {
+    await supabaseClient.auth.signOut();
+    currentUser = null;
+    $('app-panel').hidden = true;
+    $('auth-panel').hidden = false;
+    msg('auth-message', 'আপনার অ্যাকাউন্ট বর্তমানে ' +
+      (data.status === 'banned' ? 'স্থায়ীভাবে নিষিদ্ধ।' : 'সাময়িকভাবে বন্ধ।'), true);
+    return false;
+  }
+
+  if (data?.role === 'admin' && data.status === 'active') {
     currentRole = 'admin';
   }
+
+  return true;
 }
 
-// Show application
+// Show app
 async function showApp() {
   if (!currentUser) return;
 
+  const allowed = await loadMyRole();
+  if (!allowed) return;
+
   $('auth-panel').hidden = true;
   $('app-panel').hidden = false;
-
   $('welcome').textContent = 'স্বাগতম';
   $('user-phone').textContent =
     currentUser.user_metadata?.phone || '';
 
-  await loadMyRole();
   await loadPatients();
 
-  const adminPanel = $('admin-panel');
-
-  if (adminPanel) {
-    adminPanel.hidden = currentRole !== 'admin';
-  }
+  $('admin-panel').hidden = currentRole !== 'admin';
 
   if (currentRole === 'admin') {
     await loadAdminDashboard();
@@ -207,9 +208,7 @@ async function loadPatients() {
 
     const detail = document.createElement('div');
     detail.textContent = [
-      p.relation,
-      p.patient_type,
-      p.dob
+      p.relation, p.patient_type, p.dob
     ].filter(Boolean).join(' • ');
 
     article.append(strong, detail);
@@ -225,19 +224,50 @@ async function loadPatients() {
 // Admin dashboard
 async function loadAdminDashboard() {
   if (currentRole !== 'admin') return;
-
-  msg('admin-user-message', 'ব্যবহারকারীর তথ্য লোড হচ্ছে...');
-  msg('admin-patient-message', 'রোগীর তথ্য লোড হচ্ছে...');
-
   await loadAdminUsers();
   await loadAdminPatients();
 }
 
-// Load all user profiles
+// Change account status using secure database function
+async function changeUserStatus(userId, status) {
+  if (currentRole !== 'admin') return;
+
+  const labels = {
+    active: 'Reactivate',
+    suspended: 'Suspend',
+    banned: 'Permanent Ban'
+  };
+
+  if (!confirm('এই ব্যবহারকারীর জন্য ' + labels[status] +
+    ' কার্যকর করতে চান?')) return;
+
+  msg('admin-user-message', 'পরিবর্তন করা হচ্ছে...');
+
+  const { data, error } = await supabaseClient.rpc(
+    'admin_set_user_status',
+    {
+      target_user_id: userId,
+      new_status: status
+    }
+  );
+
+  if (error) {
+    msg('admin-user-message', error.message, true);
+    return;
+  }
+
+  if (!data) {
+    msg('admin-user-message', 'ব্যবহারকারী পাওয়া যায়নি।', true);
+    return;
+  }
+
+  msg('admin-user-message', 'অ্যাকাউন্টের Status পরিবর্তন হয়েছে।');
+  await loadAdminUsers();
+}
+
+// Load all users
 async function loadAdminUsers() {
   const list = $('admin-users-list');
-  if (!list) return;
-
   list.textContent = 'লোড হচ্ছে...';
 
   const { data, error } = await supabaseClient
@@ -274,17 +304,59 @@ async function loadAdminUsers() {
     idText.textContent = 'User ID: ' + user.id;
 
     article.append(title, detail, idText);
+
+    if (user.id !== currentUser.id) {
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      if (user.status === 'active') {
+        actions.appendChild(
+          makeActionButton('Suspend', user.id, 'suspended')
+        );
+        actions.appendChild(
+          makeActionButton('Permanent Ban', user.id, 'banned')
+        );
+      } else if (user.status === 'suspended') {
+        actions.appendChild(
+          makeActionButton('Reactivate', user.id, 'active')
+        );
+        actions.appendChild(
+          makeActionButton('Permanent Ban', user.id, 'banned')
+        );
+      } else if (user.status === 'banned') {
+        const banned = document.createElement('p');
+        banned.textContent = 'স্থায়ীভাবে নিষিদ্ধ';
+        actions.appendChild(banned);
+      }
+
+      article.appendChild(actions);
+    } else {
+      const own = document.createElement('small');
+      own.textContent = 'এটি আপনার Admin Account';
+      article.appendChild(own);
+    }
+
     list.appendChild(article);
   });
 
   msg('admin-user-message', 'মোট ব্যবহারকারী: ' + data.length);
 }
 
+function makeActionButton(label, userId, status) {
+  const button = document.createElement('button');
+  button.textContent = label;
+
+  if (status !== 'active') {
+    button.className = 'secondary';
+  }
+
+  button.onclick = () => changeUserStatus(userId, status);
+  return button;
+}
+
 // Load all patients
 async function loadAdminPatients() {
   const list = $('admin-patients-list');
-  if (!list) return;
-
   list.textContent = 'লোড হচ্ছে...';
 
   const { data, error } = await supabaseClient
@@ -294,7 +366,7 @@ async function loadAdminPatients() {
 
   if (error) {
     list.textContent = error.message;
-    msg('admin-patient-message', 'রোগীর তথ্য পাওয়া যায়নি।', true);
+    msg('admin-patient-message', error.message, true);
     return;
   }
 
@@ -313,8 +385,8 @@ async function loadAdminPatients() {
     title.textContent = patient.name || 'নাম নেই';
 
     const detail = document.createElement('div');
-    detail.textContent =
-      'ধরন: ' + (patient.patient_type || 'উল্লেখ নেই');
+    detail.textContent = 'ধরন: ' +
+      (patient.patient_type || 'উল্লেখ নেই');
 
     const owner = document.createElement('small');
     owner.textContent = 'User ID: ' + patient.owner_id;
@@ -326,15 +398,11 @@ async function loadAdminPatients() {
   msg('admin-patient-message', 'মোট রোগী: ' + data.length);
 }
 
-// Admin refresh button
-if ($('admin-refresh')) {
-  $('admin-refresh').onclick = async () => {
-    if (currentRole !== 'admin') return;
-
-    msg('admin-user-message', 'তথ্য আপডেট হচ্ছে...');
-    await loadAdminDashboard();
-  };
-}
+// Admin refresh
+$('admin-refresh').onclick = async () => {
+  if (currentRole !== 'admin') return;
+  await loadAdminDashboard();
+};
 
 // Add patient
 $('add-patient').onclick = async () => {
@@ -439,7 +507,7 @@ $('calculate-anc').onclick = () => {
   );
 };
 
-// Restore login session
+// Restore session
 (async () => {
   if (!supabaseClient) return;
 
