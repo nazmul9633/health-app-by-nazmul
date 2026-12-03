@@ -3,244 +3,167 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#087f6e">
 <meta name="description" content="Health App By Nazmul">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
 <title>Health App By Nazmul</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <header>
-  <h1>Health App By Nazmul</h1>
-  <p>Personal & Family Health Management</p>
+<h1>Health App By Nazmul</h1>
+<p>Family Health & Patient Record Management</p>
 </header>
+<main>
 
-<p id="config-warning"></p>
-
-<section id="auth-panel">
-  <h2>Login / Registration</h2>
-  <label>Mobile Number</label>
-  <input id="phone" type="tel" placeholder="01XXXXXXXXX">
-  <label>Password</label>
-  <input id="password" type="password" placeholder="Password">
-  <button id="signup">Create Account</button>
-  <button id="login">Login</button>
-  <p id="auth-message"></p>
+<section id="auth-panel" class="panel">
+<h2>Login / Registration</h2>
+<label>মোবাইল নম্বর<input id="phone" type="tel" placeholder="01XXXXXXXXX"></label>
+<label>Password<input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর"></label>
+<div class="actions">
+<button id="login">Login</button>
+<button id="signup" class="secondary">Registration</button>
+</div>
+<p id="auth-message" class="message"></p>
+<p id="config-warning" class="message"></p>
 </section>
 
-<main id="app-panel" hidden>
-
-<section>
-  <h2>Dashboard</h2>
-  <p id="welcome"></p>
-  <p id="user-phone"></p>
-  <button id="logout">Logout</button>
+<section id="app-panel" hidden>
+<section class="panel">
+<h2 id="welcome">স্বাগতম</h2>
+<p id="user-phone"></p>
+<button id="logout" class="danger">Logout</button>
 </section>
 
-<section id="admin-panel" hidden>
-  <h2>Admin Dashboard</h2>
-  <button id="admin-refresh">Refresh Dashboard</button>
-  <h3>ব্যবহারকারীর তালিকা</h3>
-  <p id="admin-user-message"></p>
-  <div id="admin-users-list"></div>
-  <h3>সকল রোগীর তালিকা</h3>
-  <p id="admin-patient-message"></p>
-  <div id="admin-patients-list"></div>
-</section>
-
-<section>
-<h2>রোগীর তথ্য যোগ করুন</h2>
-<label>রোগীর নাম</label>
-<input id="patient-name" placeholder="রোগীর নাম">
-
-<label>সম্পর্ক</label>
+<section class="panel">
+<h2>পরিবারের সদস্য / রোগী যোগ করুন</h2>
+<label>নাম<input id="patient-name" placeholder="রোগীর নাম"></label>
+<label>সম্পর্ক
 <select id="relation">
-<option value="Self">নিজে</option>
-<option value="Wife">স্ত্রী</option>
-<option value="Husband">স্বামী</option>
-<option value="Son">ছেলে</option>
-<option value="Daughter">মেয়ে</option>
-<option value="Other">অন্যান্য</option>
-</select>
-
-<label>রোগীর ধরন</label>
-<select id="patient-type">
-<option value="General">General</option>
-<option value="ANC">ANC</option>
-<option value="PNC">PNC</option>
-<option value="Child">Child</option>
-</select>
-
-<label>জন্ম তারিখ</label>
-<input id="dob" type="date">
-
-<label>মোবাইল নম্বর</label>
-<input id="patient-phone" type="tel" placeholder="01XXXXXXXXX">
-
-<button id="add-patient">রোগী যোগ করুন</button>
-<p id="patient-message"></p>
+<option>Self</option><option>Wife</option><option>Husband</option>
+<option>Father</option><option>Mother</option>
+<option>Brother</option><option>Sister</option>
+<option>Son</option><option>Daughter</option>
+<option>Grandfather</option><option>Grandmother</option>
+<option>Maternal Grandfather</option><option>Maternal Grandmother</option>
+<option>Other</option>
+</select></label>
+<label>Patient Type
+<select id="patient-type"><option>General</option><option>ANC</option><option>PNC</option><option>Child</option></select></label>
+<label>জন্ম তারিখ<input id="dob" type="date"></label>
+<label>মোবাইল<input id="patient-phone" type="tel"></label>
+<button id="add-patient">রোগী সংরক্ষণ</button>
+<p id="patient-message" class="message"></p>
 </section>
 
-<section>
-<h2>রোগীর প্রোফাইল</h2>
-<label>রোগী নির্বাচন করুন</label>
-<select id="profile-patient">
-<option value="">রোগী নির্বাচন করুন</option>
-</select>
+<section class="panel">
+<h2>Patient Profile</h2>
+<select id="profile-patient"><option value="">রোগী নির্বাচন করুন</option></select>
 <div id="patient-profile"></div>
 </section>
 
-<section>
-<h2>Health Record যোগ করুন</h2>
-
-<label>রোগী নির্বাচন</label>
-<select id="record-patient">
-<option value="">রোগী নির্বাচন করুন</option>
-</select>
-
-<label>তারিখ</label>
-<input id="record-date" type="date">
-
-<label>রেকর্ডের ধরন</label>
-<select id="record-type">
-<option value="General">General</option>
-<option value="BP">Blood Pressure</option>
-<option value="Sugar">Blood Sugar</option>
-<option value="Weight">Weight</option>
-<option value="ANC">ANC</option>
-<option value="PNC">PNC</option>
-<option value="Other">Other</option>
-</select>
-
-<label>মান / Value</label>
-<input id="record-value" placeholder="যেমন: 120/80 mmHg">
-
-<label>উপসর্গ / Symptoms</label>
-<textarea id="symptoms" placeholder="যেমন: জ্বর, কাশি, মাথাব্যথা, দুর্বলতা"></textarea>
-
-<label>রোগের নাম / Disease Name</label>
-<input id="diagnosis" placeholder="যেমন: Diabetes Mellitus, Hypertension, Gastritis">
-
-<label>পরীক্ষার নাম ও ফলাফল / Test Name & Result</label>
-<textarea id="tests" rows="5" placeholder="প্রতিটি পরীক্ষা আলাদা লাইনে লিখুন:
-BP: 120/80 mmHg
-RBS: 7.5 mmol/L
-FBS: 6.2 mmol/L
-Hb: 12 g/dL
-Weight: 60 kg"></textarea>
-
-<p>একাধিক পরীক্ষা থাকলে প্রতিটি পরীক্ষার নাম, ফলাফল ও এককসহ আলাদা লাইনে লিখুন।</p>
-
-<label>ওষুধ</label>
-<textarea id="medicine" placeholder="ওষুধের নাম, মাত্রা ও চিকিৎসকের নির্দেশ"></textarea>
-
-<label>Follow-up Date</label>
-<input id="followup-date" type="date">
-
-<label>অন্যান্য তথ্য</label>
-<textarea id="notes" placeholder="বিস্তারিত লিখুন"></textarea>
-
-<button id="add-record">রেকর্ড সংরক্ষণ করুন</button>
-<p id="record-message"></p>
+<section class="panel">
+<h2>Health Record Entry</h2>
+<label>রোগী<select id="record-patient"><option value="">রোগী নির্বাচন করুন</option></select></label>
+<label>তারিখ<input id="record-date" type="date"></label>
+<label>Record Type<select id="record-type"><option>General</option><option>ANC</option><option>PNC</option><option>Child</option><option>OPD</option><option>Weight</option><option>Other</option></select></label>
+<label>Value<input id="record-value" placeholder="যেমন: BP, Weight, Temperature"></label>
+<label>Symptoms<textarea id="symptoms"></textarea></label>
+<label>Diagnosis<textarea id="diagnosis"></textarea></label>
+<label>Tests / Results<textarea id="tests"></textarea></label>
+<label>Medicine<textarea id="medicine"></textarea></label>
+<label>Follow-up Date<input id="followup-date" type="date"></label>
+<label>Other Notes<textarea id="notes"></textarea></label>
+<button id="add-record">Save Health Record</button>
+<p id="record-message" class="message"></p>
 </section>
 
-<section>
+<section class="panel">
 <h2>Health Record History</h2>
-<label>রোগী নির্বাচন করুন</label>
-<select id="history-patient">
-<option value="">রোগী নির্বাচন করুন</option>
-</select>
-<button id="load-history">History দেখুন</button>
-<p id="history-message"></p>
+<select id="history-patient"><option value="">রোগী নির্বাচন করুন</option></select>
+<button id="load-history">Load History</button>
+<p id="history-message" class="message"></p>
 <div id="health-history-list"></div>
 </section>
 
-<section>
-<h2>ANC – গর্ভকালীন সেবা</h2>
-<p>শেষ মাসিকের প্রথম দিনের তারিখ (LMP) দিন।</p>
-<label>রোগী নির্বাচন</label>
-<select id="anc-patient">
-<option value="">রোগী নির্বাচন করুন</option>
-</select>
-<label>LMP Date</label>
-<input id="lmp" type="date">
+<section class="panel">
+<h2>ANC Calculator</h2>
+<label>মা নির্বাচন<select id="anc-patient"><option value="">রোগী নির্বাচন করুন</option></select></label>
+<label>LMP Date<input id="lmp" type="date"></label>
 <button id="calculate-anc">Calculate ANC</button>
-<div id="anc-result"></div>
-<div id="anc-guidance"></div>
-<div id="anc-warning"></div>
+<div id="anc-result"></div><div id="anc-guidance"></div><div id="anc-warning" class="warning"></div>
 </section>
 
-<section>
-<h2>PNC – প্রসব-পরবর্তী সেবা</h2>
-<label>মা নির্বাচন করুন</label>
-<select id="pnc-patient">
-<option value="">রোগী নির্বাচন করুন</option>
-</select>
-<label>প্রসবের তারিখ</label>
-<input id="delivery-date" type="date">
-<label>প্রসবের ধরন</label>
-<select id="delivery-type">
-<option value="Normal">Normal Delivery</option>
-<option value="C-section">C-section</option>
-<option value="Other">Other</option>
-</select>
-<button id="calculate-pnc">PNC তথ্য দেখুন</button>
-<div id="pnc-result"></div>
-<div id="pnc-guidance"></div>
-<div id="pnc-warning"></div>
+<section class="panel">
+<h2>PNC Module</h2>
+<label>মা নির্বাচন<select id="pnc-patient"><option value="">রোগী নির্বাচন করুন</option></select></label>
+<label>Delivery Date<input id="delivery-date" type="date"></label>
+<label>Delivery Type<select id="delivery-type"><option>Normal</option><option>C-section</option><option>Other</option></select></label>
+<button id="calculate-pnc">Calculate PNC</button>
+<div id="pnc-result"></div><div id="pnc-guidance"></div><div id="pnc-warning" class="warning"></div>
 </section>
 
-<section>
-<h2>Child Health – শিশুর স্বাস্থ্য</h2>
-<label>শিশু নির্বাচন</label>
-<select id="child-patient">
-<option value="">শিশু নির্বাচন করুন</option>
-</select>
-<button id="calculate-child">শিশুর বয়স ও পরামর্শ দেখুন</button>
-<div id="child-result"></div>
-
-<h3>Growth Record</h3>
-<label>ওজন (কেজি)</label>
-<input id="child-weight" type="number" step="0.01" placeholder="যেমন 8.5">
-<label>উচ্চতা (সেমি)</label>
-<input id="child-height" type="number" step="0.1" placeholder="যেমন 70">
-<button id="save-growth">Growth Record সংরক্ষণ</button>
-
-<h3>Vaccination Record</h3>
-<label>টিকার নাম</label>
-<input id="vaccine-name" placeholder="টিকার নাম">
-<label>টিকা দেওয়ার তারিখ</label>
-<input id="vaccine-date" type="date">
-<button id="save-vaccine">Vaccination Record সংরক্ষণ</button>
-<p id="child-message"></p>
-<div id="child-guidance"></div>
+<section class="panel">
+<h2>Child Health Module</h2>
+<label>শিশু নির্বাচন<select id="child-patient"><option value="">রোগী নির্বাচন করুন</option></select></label>
+<button id="calculate-child">শিশুর তথ্য দেখুন</button>
+<div id="child-result"></div><div id="child-guidance"></div>
+<label>Weight (kg)<input id="child-weight" type="number" step="0.1"></label>
+<label>Height (cm)<input id="child-height" type="number" step="0.1"></label>
+<button id="save-growth">Save Growth</button>
+<hr>
+<label>Vaccine Name<input id="vaccine-name"></label>
+<label>Vaccine Date<input id="vaccine-date" type="date"></label>
+<button id="save-vaccine">Save Vaccination</button>
+<p id="child-message" class="message"></p>
 </section>
 
-<section>
-<h2>General Health Education</h2>
-<h3>স্বাস্থ্যকর জীবনযাপন</h3>
-<ul>
-<li>পরিমিত ও পুষ্টিকর খাবার খান।</li>
-<li>নিরাপদ পানি পান করুন।</li>
-<li>নিয়মিত শারীরিক পরিশ্রম করুন।</li>
-<li>পর্যাপ্ত ঘুম ও বিশ্রাম নিন।</li>
-<li>ধূমপান ও তামাক পরিহার করুন।</li>
-<li>চিকিৎসকের পরামর্শ ছাড়া ওষুধ গ্রহণ করবেন না।</li>
-</ul>
-
-<h3>জরুরি বিপদচিহ্ন</h3>
-<p>শ্বাসকষ্ট, বুকে তীব্র ব্যথা, অজ্ঞান হয়ে যাওয়া, খিঁচুনি, স্ট্রোকের লক্ষণ বা অতিরিক্ত রক্তপাত হলে দ্রুত জরুরি চিকিৎসা নিন।</p>
+<section class="panel">
+<h2>Patient PDF Download</h2>
+<label>রোগী নির্বাচন<select id="pdf-patient"><option value="">রোগী নির্বাচন করুন</option></select></label>
+<button id="download-patient-pdf">Download Patient PDF</button>
+<p id="pdf-message" class="message"></p>
 </section>
 
-<section>
-<h2>আমার রোগীদের তালিকা</h2>
+<section class="panel">
+<h2>Duty Helpline</h2>
+<div id="helpline-list"></div>
+<p id="helpline-message" class="message"></p>
+</section>
+
+<section class="panel">
+<h2>পরিবারের রোগী তালিকা</h2>
 <div id="patients-list"></div>
 </section>
 
-</main>
+<section id="admin-panel" class="panel" hidden>
+<h2>Admin Dashboard</h2>
+<button id="admin-refresh">Refresh Dashboard</button>
+<h3>Users</h3><div id="admin-users-list"></div>
+<p id="admin-user-message" class="message"></p>
+<h3>All Patients</h3><div id="admin-patients-list"></div>
+<p id="admin-patient-message" class="message"></p>
+<button id="download-all-pdf">Download All Patients PDF</button>
 
+<hr>
+<h3>Duty Helpline Management</h3>
+<form id="helpline-form" onsubmit="return false">
+<input type="hidden" id="helpline-id">
+<label>Health Worker Name<input id="worker-name"></label>
+<label>Designation<input id="worker-title"></label>
+<label>Mobile Number<input id="worker-mobile" type="tel"></label>
+<label>Shift<select id="worker-shift"><option>Morning</option><option>Day</option><option>Evening</option><option>Night</option></select></label>
+<label>Start Time<input id="worker-start" type="time"></label>
+<label>End Time<input id="worker-end" type="time"></label>
+<label><input id="worker-active" type="checkbox" checked> Active</label>
+<button id="save-helpline">Save / Update Helpline</button>
+<button id="clear-helpline" type="reset" class="secondary">Clear</button>
+</form>
+</section>
+
+</section>
+</main>
+<footer>Health App By Nazmul</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
 </body>
