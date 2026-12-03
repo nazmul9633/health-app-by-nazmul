@@ -5,6 +5,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_LpfrayJbMoqUMGL6z-bbVA_H8i2EdGy';
 let supabaseClient = null;
 let currentUser = null;
 let patientsCache = [];
+let currentRole = 'user';
 
 const $ = id => document.getElementById(id);
 
@@ -18,8 +19,10 @@ if (window.supabase?.createClient) {
 }
 
 function msg(id, text, error = false) {
-  $(id).textContent = text;
-  $(id).style.color = error ? '#b42318' : '#087f6e';
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = error ? '#b42318' : '#087f6e';
 }
 
 function phoneValue() {
@@ -31,7 +34,6 @@ function phoneValue() {
   return p;
 }
 
-// Internal email generated from mobile number
 function phoneEmail(phone) {
   return phone.replace(/\D/g, '') + '@healthappnazmul.com';
 }
@@ -48,7 +50,7 @@ async function requireClient() {
   return true;
 }
 
-// Create account
+// Account registration
 $('signup').onclick = async () => {
   if (!await requireClient()) return;
 
@@ -69,11 +71,9 @@ $('signup').onclick = async () => {
 
   const { data, error } = await supabaseClient.auth.signUp({
     email: phoneEmail(phone),
-    password: password,
+    password,
     options: {
-      data: {
-        phone: phone
-      }
+      data: { phone }
     }
   });
 
@@ -107,7 +107,7 @@ $('login').onclick = async () => {
 
   const { data, error } = await supabaseClient.auth.signInWithPassword({
     email: phoneEmail(phone),
-    password: password
+    password
   });
 
   if (error) {
@@ -122,10 +122,36 @@ $('login').onclick = async () => {
 // Logout
 $('logout').onclick = async () => {
   await supabaseClient.auth.signOut();
+
   currentUser = null;
+  currentRole = 'user';
+
   $('app-panel').hidden = true;
   $('auth-panel').hidden = false;
+
+  const adminPanel = $('admin-panel');
+  if (adminPanel) adminPanel.hidden = true;
 };
+
+// Check logged-in user's role
+async function loadMyRole() {
+  currentRole = 'user';
+
+  const { data, error } = await supabaseClient
+    .from('profiles')
+    .select('role,status')
+    .eq('id', currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Profile role check:', error.message);
+    return;
+  }
+
+  if (data && data.role === 'admin' && data.status === 'active') {
+    currentRole = 'admin';
+  }
+}
 
 // Show application
 async function showApp() {
@@ -133,14 +159,26 @@ async function showApp() {
 
   $('auth-panel').hidden = true;
   $('app-panel').hidden = false;
+
   $('welcome').textContent = 'স্বাগতম';
   $('user-phone').textContent =
     currentUser.user_metadata?.phone || '';
 
+  await loadMyRole();
   await loadPatients();
+
+  const adminPanel = $('admin-panel');
+
+  if (adminPanel) {
+    adminPanel.hidden = currentRole !== 'admin';
+  }
+
+  if (currentRole === 'admin') {
+    await loadAdminDashboard();
+  }
 }
 
-// Load patients
+// Load own patients
 async function loadPatients() {
   const { data, error } = await supabaseClient
     .from('patients')
@@ -184,6 +222,120 @@ async function loadPatients() {
   }
 }
 
+// Admin dashboard
+async function loadAdminDashboard() {
+  if (currentRole !== 'admin') return;
+
+  msg('admin-user-message', 'ব্যবহারকারীর তথ্য লোড হচ্ছে...');
+  msg('admin-patient-message', 'রোগীর তথ্য লোড হচ্ছে...');
+
+  await loadAdminUsers();
+  await loadAdminPatients();
+}
+
+// Load all user profiles
+async function loadAdminUsers() {
+  const list = $('admin-users-list');
+  if (!list) return;
+
+  list.textContent = 'লোড হচ্ছে...';
+
+  const { data, error } = await supabaseClient
+    .from('profiles')
+    .select('id,phone,role,status')
+    .order('id', { ascending: false });
+
+  if (error) {
+    list.textContent = error.message;
+    msg('admin-user-message', 'ব্যবহারকারীর তথ্য পাওয়া যায়নি।', true);
+    return;
+  }
+
+  list.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    list.textContent = 'কোনো ব্যবহারকারী পাওয়া যায়নি।';
+    msg('admin-user-message', 'মোট ব্যবহারকারী: ০');
+    return;
+  }
+
+  data.forEach(user => {
+    const article = document.createElement('article');
+
+    const title = document.createElement('b');
+    title.textContent = user.phone || 'ফোন নম্বর নেই';
+
+    const detail = document.createElement('div');
+    detail.textContent =
+      'Role: ' + (user.role || 'user') +
+      ' | Status: ' + (user.status || 'unknown');
+
+    const idText = document.createElement('small');
+    idText.textContent = 'User ID: ' + user.id;
+
+    article.append(title, detail, idText);
+    list.appendChild(article);
+  });
+
+  msg('admin-user-message', 'মোট ব্যবহারকারী: ' + data.length);
+}
+
+// Load all patients
+async function loadAdminPatients() {
+  const list = $('admin-patients-list');
+  if (!list) return;
+
+  list.textContent = 'লোড হচ্ছে...';
+
+  const { data, error } = await supabaseClient
+    .from('patients')
+    .select('id,name,patient_type,owner_id')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.textContent = error.message;
+    msg('admin-patient-message', 'রোগীর তথ্য পাওয়া যায়নি।', true);
+    return;
+  }
+
+  list.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    list.textContent = 'কোনো রোগী পাওয়া যায়নি।';
+    msg('admin-patient-message', 'মোট রোগী: ০');
+    return;
+  }
+
+  data.forEach(patient => {
+    const article = document.createElement('article');
+
+    const title = document.createElement('b');
+    title.textContent = patient.name || 'নাম নেই';
+
+    const detail = document.createElement('div');
+    detail.textContent =
+      'ধরন: ' + (patient.patient_type || 'উল্লেখ নেই');
+
+    const owner = document.createElement('small');
+    owner.textContent = 'User ID: ' + patient.owner_id;
+
+    article.append(title, detail, owner);
+    list.appendChild(article);
+  });
+
+  msg('admin-patient-message', 'মোট রোগী: ' + data.length);
+}
+
+// Admin refresh button
+if ($('admin-refresh')) {
+  $('admin-refresh').onclick = async () => {
+    if (currentRole !== 'admin') return;
+
+    msg('admin-user-message', 'তথ্য আপডেট হচ্ছে...');
+    await loadAdminDashboard();
+  };
+}
+
 // Add patient
 $('add-patient').onclick = async () => {
   const name = $('patient-name').value.trim();
@@ -195,7 +347,7 @@ $('add-patient').onclick = async () => {
 
   const payload = {
     owner_id: currentUser.id,
-    name: name,
+    name,
     relation: $('relation').value.trim(),
     patient_type: $('patient-type').value,
     dob: $('dob').value || null,
@@ -215,6 +367,10 @@ $('add-patient').onclick = async () => {
       .forEach(id => $(id).value = '');
 
     await loadPatients();
+
+    if (currentRole === 'admin') {
+      await loadAdminPatients();
+    }
   }
 };
 
